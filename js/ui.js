@@ -223,22 +223,29 @@ function renderAuditsList(){
     <div class="row" style="margin-bottom: 16px;">
       <button class="btn primary" data-nav="checklists">New Audit</button>
     </div>
-    ${list.map(a=>`
-      <div class="card row">
-        <div class="grow">
-          <b class="click" data-open-audit="${a.id}">${escapeHtml(a.title)}</b>
-          <div class="muted">Checklist: ${escapeHtml(getChecklist(a.checklistId)?.name || '')}</div>
+    ${list.map(a=>{
+      const isActive = window.activeAuditId === a.id;
+      return `
+        <div class="card row ${isActive ? 'active-audit' : ''}">
+          <div class="grow">
+            <b class="click" data-open-audit="${a.id}">${escapeHtml(a.title)}</b>
+            <div class="muted">Checklist: ${escapeHtml(getChecklist(a.checklistId)?.name || '')}</div>
+          </div>
+          <span class="chip">Score ${getAuditScore(a.id)}%</span>
+          <button class="btn" data-open-audit="${a.id}">Open</button>
         </div>
-        <span class="chip">Score ${getAuditScore(a.id)}%</span>
-        <button class="btn" data-open-audit="${a.id}">Open</button>
-      </div>
-    `).join('') || `<div class="empty">No audits yet.</div>`}
+      `;
+    }).join('') || `<div class="empty">No audits yet.</div>`}
   `;
 }
 
 function renderAuditDetail(id, selectedItemId = null){
   const a = DB.audits.find(x=>x.id===id);
   if(!a){ $('#audit-detail').innerHTML = `<div class="empty">Audit not found.</div>`; return; }
+  
+  // Set the active audit ID
+  window.activeAuditId = id;
+  
   updateBreadcrumb('audits', a.title);
   const items = DB.auditItems.filter(ai=>ai.auditId===id).sort((a,b)=>a.position-b.position);
   
@@ -315,23 +322,6 @@ function renderActiveAuditItem(ai){
         </div>
       ` : ''}
       
-      <div class="response-section">
-        <div class="response-buttons">
-          <button class="response-btn pass" data-set-resp="${ai.id}" data-resp="pass">
-            <span class="resp-dot dot-pass"></span>
-            <span class="response-label">Pass</span>
-          </button>
-          <button class="response-btn fail" data-set-resp="${ai.id}" data-resp="fail">
-            <span class="resp-dot dot-fail"></span>
-            <span class="response-label">Fail</span>
-          </button>
-          <button class="response-btn na" data-set-resp="${ai.id}" data-resp="na">
-            <span class="resp-dot dot-na"></span>
-            <span class="response-label">N/A</span>
-          </button>
-        </div>
-      </div>
-      
       <div class="notes-section">
         <label>Notes</label>
         <textarea class="input" data-notes="${ai.id}" placeholder="Observations, measurements, context...">${escapeHtml(ai.notes||'')}</textarea>
@@ -358,6 +348,23 @@ function renderActiveAuditItem(ai){
           </div>
         </div>
       ` : ''}
+      
+      <div class="response-section">
+        <div class="response-buttons">
+          <button class="response-btn pass" data-set-resp="${ai.id}" data-resp="pass">
+            <span class="resp-dot dot-pass"></span>
+            <span class="response-label">Pass</span>
+          </button>
+          <button class="response-btn fail" data-set-resp="${ai.id}" data-resp="fail">
+            <span class="resp-dot dot-fail"></span>
+            <span class="response-label">Fail</span>
+          </button>
+          <button class="response-btn na" data-set-resp="${ai.id}" data-resp="na">
+            <span class="resp-dot dot-na"></span>
+            <span class="response-label">N/A</span>
+          </button>
+        </div>
+      </div>
     </div>
   `;
 }

@@ -83,9 +83,14 @@ document.addEventListener('click', (e)=>{
     const title = prompt('Audit title?', `Audit — ${getChecklist(cid)?.name || ''} — ${new Date().toLocaleDateString()}`);
     if(!title) return;
     const a = startAudit(cid, { title, assigneeId: DB.users[1]?.id || null, status:'in_progress' });
-    saveDB(); setTab('audits'); renderAuditDetail(a.id); return;
+    saveDB(); setTab('audits'); renderAuditDetail(a.id); renderAuditsList(); return;
   }
-  if(el.dataset.openAudit){ setTab('audits'); renderAuditDetail(Number(el.dataset.openAudit)); return; }
+  if(el.dataset.openAudit){ 
+    setTab('audits'); 
+    renderAuditDetail(Number(el.dataset.openAudit)); 
+    renderAuditsList(); // Re-render to highlight active audit
+    return; 
+  }
   if(el.dataset.openItem){
     const itemId = Number(el.dataset.openItem);
     const ai = DB.auditItems.find(x=>x.id===itemId); if(!ai) return;
@@ -94,6 +99,16 @@ document.addEventListener('click', (e)=>{
   }
   if(el.dataset.setResp){
     const id = Number(el.dataset.setResp); const resp = el.dataset.resp;
+    
+    // Save any pending notes before setting response
+    const notesElement = document.querySelector(`[data-notes="${id}"]`);
+    if (notesElement) {
+      const ai = DB.auditItems.find(x=>x.id===id);
+      if (ai) {
+        ai.notes = notesElement.value;
+      }
+    }
+    
     setAuditItemResponse(id, resp); saveDB();
     const ai = DB.auditItems.find(x=>x.id===id);
     
@@ -123,7 +138,7 @@ document.addEventListener('click', (e)=>{
   if(el.dataset.openFindings){ setTab('findings'); return; }
   if(el.dataset.gotoAuditItem){
     const ai = DB.auditItems.find(x=>x.id===Number(el.dataset.gotoAuditItem)); if(!ai) return;
-    setTab('audits'); renderAuditDetail(ai.auditId); return;
+    setTab('audits'); renderAuditDetail(ai.auditId); renderAuditsList(); return;
   }
   if(el.dataset.createAction){
     const f = DB.findings.find(x=>x.id===Number(el.dataset.createAction)); if(!f) return;

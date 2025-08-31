@@ -368,6 +368,11 @@ label{
   box-shadow: var(--shadow-sm);
 }
 
+.card.active-audit {
+  border-color: var(--primary);
+  border-width: 2px;
+}
+
 .click{ 
   cursor: pointer; 
 }
@@ -713,7 +718,15 @@ label{
   font-size: 14px;
 }
 
-.response-section,
+.response-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 16px;
+}
+
 .notes-section,
 .evidence-section,
 .finding-section {
@@ -724,6 +737,7 @@ label{
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .response-btn {
@@ -749,20 +763,20 @@ label{
 
 .response-btn.pass:hover {
   border-color: var(--success);
-  background: var(--success);
-  color: var(--text-inverse);
+  background: var(--panel);
+  color: var(--text-primary);
 }
 
 .response-btn.fail:hover {
   border-color: var(--error);
-  background: var(--error);
-  color: var(--text-inverse);
+  background: var(--panel);
+  color: var(--text-primary);
 }
 
 .response-btn.na:hover {
   border-color: var(--info);
-  background: var(--info);
-  color: var(--text-inverse);
+  background: var(--panel);
+  color: var(--text-primary);
 }
 
 .response-label {
