@@ -24,32 +24,24 @@
 
 <main>
   <section class="page active" id="page-dash">
-    <div class="grid">
-      <div class="panel">
-        <h2>Quick Start</h2>
-        <ol class="muted">
-          <li>Create or open a <b>Checklist</b> and add items.</li>
-          <li><b>Start Audit</b> from that checklist.</li>
-          <li>Mark items <span class="chip"><span class="resp-dot dot-pass"></span>Pass</span>, <span class="chip"><span class="resp-dot dot-fail"></span>Fail</span>, or <span class="chip"><span class="resp-dot dot-na"></span>N/A</span>.</li>
-          <li>Failures auto-create <b>Findings</b> to track.</li>
-        </ol>
-        <div class="row" style="margin-top:8px">
-          <button class="btn primary" data-nav="checklists">Create Checklist</button>
-          <button class="btn" data-nav="audits">Start Audit</button>
-          <button class="btn" data-nav="findings">Review Findings</button>
-        </div>
-      </div>
-      <div class="panel" id="dash-stats"></div>
+    <div class="breadcrumb">
+      <span class="breadcrumb-item active">Dashboard</span>
     </div>
+    <div class="panel" id="dash-stats"></div>
   </section>
 
   <section class="page" id="page-checklists">
+    <div class="breadcrumb">
+      <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">Checklists</span>
+    </div>
     <div class="grid">
       <aside class="panel">
         <h2>Checklists</h2>
         <div class="row">
           <input id="new-checklist-name" class="input" placeholder="New checklist name…" />
-          <button class="btn" id="btn-add-checklist">Add</button>
+          <button class="btn" id="btn-add-checklist-inline">Add</button>
         </div>
         <div id="checklist-list" class="list" style="margin-top:10px"></div>
       </aside>
@@ -60,6 +52,11 @@
   </section>
 
   <section class="page" id="page-audits">
+    <div class="breadcrumb">
+      <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">Audits</span>
+    </div>
     <div class="grid">
       <aside class="panel">
         <h2>Audits</h2>
@@ -72,6 +69,11 @@
   </section>
 
   <section class="page" id="page-findings">
+    <div class="breadcrumb">
+      <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">Findings</span>
+    </div>
     <div class="panel">
       <h2>Findings</h2>
       <div id="findings-table"></div>
@@ -79,6 +81,11 @@
   </section>
 
   <section class="page" id="page-actions">
+    <div class="breadcrumb">
+      <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">Action Items</span>
+    </div>
     <div class="panel">
       <h2>Action Items</h2>
       <div id="actions-table"></div>
@@ -86,6 +93,11 @@
   </section>
 
   <section class="page" id="page-settings">
+    <div class="breadcrumb">
+      <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">Settings</span>
+    </div>
     <div class="panel">
       <h2>Settings</h2>
       <div class="row">

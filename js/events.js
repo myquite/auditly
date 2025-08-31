@@ -4,8 +4,16 @@ document.addEventListener('click', (e)=>{
   if(!el) return;
   if(el.dataset.tab){ setTab(el.dataset.tab); return; }
   if(el.dataset.nav){ setTab(el.dataset.nav); return; }
+  
+  // Handle breadcrumb navigation
+  if(el.classList.contains('breadcrumb-item') && el.classList.contains('click')) {
+    if(el.dataset.nav) {
+      setTab(el.dataset.nav);
+      return;
+    }
+  }
 
-  if(el.id === 'btn-add-checklist'){
+  if(el.id === 'btn-add-checklist' || el.id === 'btn-add-checklist-inline'){
     const name = $('#new-checklist-name').value.trim();
     if(!name) return;
     const cl = addChecklist(name);
@@ -79,14 +87,38 @@ document.addEventListener('click', (e)=>{
   }
   if(el.dataset.openAudit){ setTab('audits'); renderAuditDetail(Number(el.dataset.openAudit)); return; }
   if(el.dataset.openItem){
-    const ai = DB.auditItems.find(x=>x.id===Number(el.dataset.openItem)); if(!ai) return;
-    $('#audit-active').innerHTML = renderActiveAuditItem(ai); return;
+    const itemId = Number(el.dataset.openItem);
+    const ai = DB.auditItems.find(x=>x.id===itemId); if(!ai) return;
+    renderAuditDetail(ai.auditId, itemId);
+    return;
   }
   if(el.dataset.setResp){
     const id = Number(el.dataset.setResp); const resp = el.dataset.resp;
     setAuditItemResponse(id, resp); saveDB();
     const ai = DB.auditItems.find(x=>x.id===id);
-    renderAuditDetail(ai.auditId); return;
+    
+    // Get all items in this audit, sorted by position
+    const items = DB.auditItems.filter(item => item.auditId === ai.auditId).sort((a,b) => a.position - b.position);
+    const currentIndex = items.findIndex(item => item.id === id);
+    
+    // Find the next pending item, or the next item if all are completed
+    let nextItemId = null;
+    if (currentIndex < items.length - 1) {
+      // Look for next pending item
+      for (let i = currentIndex + 1; i < items.length; i++) {
+        if (items[i].response === 'pending') {
+          nextItemId = items[i].id;
+          break;
+        }
+      }
+      // If no pending items found, go to next item
+      if (!nextItemId) {
+        nextItemId = items[currentIndex + 1].id;
+      }
+    }
+    
+    renderAuditDetail(ai.auditId, nextItemId);
+    return;
   }
   if(el.dataset.openFindings){ setTab('findings'); return; }
   if(el.dataset.gotoAuditItem){

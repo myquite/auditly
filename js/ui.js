@@ -6,12 +6,67 @@ function setTab(tab){
   localStorage.setItem('auditly_tab', tab);
   $$('#tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
   $$('.page').forEach(p => p.classList.toggle('active', p.id===`page-${tab}`));
+  updateBreadcrumb(tab);
   if(tab==='checklists') renderChecklists();
   if(tab==='audits') renderAuditsList();
   if(tab==='findings') renderFindings();
   if(tab==='actions') renderActions();
   if(tab==='dash') renderDash();
   if(tab==='settings') renderSettings();
+}
+
+function updateBreadcrumb(tab, context = null) {
+  const breadcrumbs = document.querySelectorAll('.breadcrumb');
+  breadcrumbs.forEach(breadcrumb => {
+    if (context) {
+      // Dynamic breadcrumb for specific items
+      breadcrumb.innerHTML = generateContextBreadcrumb(tab, context);
+    } else {
+      // Standard breadcrumb for main sections
+      breadcrumb.innerHTML = generateStandardBreadcrumb(tab);
+    }
+  });
+}
+
+function generateStandardBreadcrumb(tab) {
+  const tabNames = {
+    'dash': 'Dashboard',
+    'checklists': 'Checklists',
+    'audits': 'Audits',
+    'findings': 'Findings',
+    'actions': 'Action Items',
+    'settings': 'Settings'
+  };
+  
+  const currentName = tabNames[tab];
+  
+  if (tab === 'dash') {
+    return `<span class="breadcrumb-item active">${currentName}</span>`;
+  } else {
+    return `
+      <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">${currentName}</span>
+    `;
+  }
+}
+
+function generateContextBreadcrumb(tab, context) {
+  const tabNames = {
+    'checklists': 'Checklists',
+    'audits': 'Audits',
+    'findings': 'Findings'
+  };
+  
+  const tabName = tabNames[tab];
+  
+  return `
+    <span class="breadcrumb-item click" data-nav="dash">Dashboard</span>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-item click" data-nav="${tab}">${tabName}</span>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-item active">${context}</span>
+  `;
 }
 
 function renderAll(){ 
@@ -30,13 +85,35 @@ function renderDash(){
   const resolved = DB.findings.filter(f=>f.status==='resolved').length;
   $('#dash-stats').innerHTML = `
     <h2>Team — ${DB.meta.teamName}</h2>
-    <div class="row" style="margin-top:6px; gap:12px; flex-wrap:wrap">
-      <div class="card"><div class="muted">Audits</div><div class="score">${totalAudits}</div></div>
-      <div class="card"><div class="muted">Findings (Open)</div><div class="score" style="color:var(--bad)">${openFindings}</div></div>
-      <div class="card"><div class="muted">Findings (In Progress)</div><div class="score" style="color:var(--warn)">${inProgFindings}</div></div>
-      <div class="card"><div class="muted">Resolved</div><div class="score" style="color:var(--ok)">${resolved}</div></div>
+    
+    <div class="stats-grid">
+      <div class="stats-section">
+        <div class="stats-card">
+          <div class="stats-label">Total Audits</div>
+          <div class="stats-value">${totalAudits}</div>
+        </div>
+      </div>
+      
+      <div class="stats-section">
+        <div class="stats-section-title">Findings</div>
+        <div class="stats-row">
+          <div class="stats-card">
+            <div class="stats-label">Open</div>
+            <div class="stats-value error">${openFindings}</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-label">In Progress</div>
+            <div class="stats-value warning">${inProgFindings}</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-label">Resolved</div>
+            <div class="stats-value success">${resolved}</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <h3 style="margin-top:14px">Recent Audits</h3>
+    
+    <h3 style="margin-top:24px">Recent Audits</h3>
     <div class="list">
       ${DB.audits.slice(-5).reverse().map(a=>`
         <div class="card row">
@@ -52,22 +129,28 @@ function renderDash(){
 /* CHECKLISTS */
 function renderChecklists(){
   const list = DB.checklists;
-  $('#checklist-list').innerHTML = list.map(cl=>`
-    <div class="card row">
-      <div class="grow">
-        <b class="click" data-edit-checklist="${cl.id}">${cl.name}</b>
-        <div class="muted">${cl.description || ''}</div>
-      </div>
-      <button class="btn" data-start-audit="${cl.id}">Start Audit</button>
-      <button class="btn ghost" data-edit-checklist="${cl.id}">Edit</button>
-      <button class="btn ghost" data-delete-checklist="${cl.id}">Delete</button>
+  $('#checklist-list').innerHTML = `
+    <div class="row" style="margin-bottom: 16px;">
+      <button class="btn primary" id="btn-add-checklist">New Checklist</button>
     </div>
-  `).join('') || `<div class="empty">Add your first checklist.</div>`;
+    ${list.map(cl=>`
+      <div class="card row">
+        <div class="grow">
+          <b class="click" data-edit-checklist="${cl.id}">${cl.name}</b>
+          <div class="muted">${cl.description || ''}</div>
+        </div>
+        <button class="btn" data-start-audit="${cl.id}">Start Audit</button>
+        <button class="btn ghost" data-edit-checklist="${cl.id}">Edit</button>
+        <button class="btn ghost" data-delete-checklist="${cl.id}">Delete</button>
+      </div>
+    `).join('') || `<div class="empty">Add your first checklist.</div>`}
+  `;
 }
 
 function renderChecklistEditor(id){
   const cl = DB.checklists.find(c=>c.id===id);
   if(!cl){ $('#checklist-editor').innerHTML = `<div class="empty">Checklist not found.</div>`; return; }
+  updateBreadcrumb('checklists', cl.name);
   const sections = DB.sections.filter(s=>s.checklistId===id).sort((a,b)=>a.position-b.position);
   const items = DB.checklistItems.filter(i=>i.checklistId===id);
   $('#checklist-editor').innerHTML = `
@@ -136,41 +219,80 @@ function renderChecklistEditor(id){
 /* AUDITS */
 function renderAuditsList(){
   const list = DB.audits.slice().reverse();
-  $('#audit-list').innerHTML = list.map(a=>`
-    <div class="card row">
-      <div class="grow">
-        <b class="click" data-open-audit="${a.id}">${escapeHtml(a.title)}</b>
-        <div class="muted">Checklist: ${escapeHtml(getChecklist(a.checklistId)?.name || '')}</div>
-      </div>
-      <span class="chip">Score ${getAuditScore(a.id)}%</span>
-      <button class="btn" data-open-audit="${a.id}">Open</button>
+  $('#audit-list').innerHTML = `
+    <div class="row" style="margin-bottom: 16px;">
+      <button class="btn primary" data-nav="checklists">New Audit</button>
     </div>
-  `).join('') || `<div class="empty">No audits yet.</div>`;
+    ${list.map(a=>`
+      <div class="card row">
+        <div class="grow">
+          <b class="click" data-open-audit="${a.id}">${escapeHtml(a.title)}</b>
+          <div class="muted">Checklist: ${escapeHtml(getChecklist(a.checklistId)?.name || '')}</div>
+        </div>
+        <span class="chip">Score ${getAuditScore(a.id)}%</span>
+        <button class="btn" data-open-audit="${a.id}">Open</button>
+      </div>
+    `).join('') || `<div class="empty">No audits yet.</div>`}
+  `;
 }
 
-function renderAuditDetail(id){
+function renderAuditDetail(id, selectedItemId = null){
   const a = DB.audits.find(x=>x.id===id);
   if(!a){ $('#audit-detail').innerHTML = `<div class="empty">Audit not found.</div>`; return; }
+  updateBreadcrumb('audits', a.title);
   const items = DB.auditItems.filter(ai=>ai.auditId===id).sort((a,b)=>a.position-b.position);
+  
+  // Calculate progress
+  const totalItems = items.length;
+  const completedItems = items.filter(i => i.response !== 'pending').length;
+  const progressPercent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+  
+  // Determine which item to show as active
+  let active = items.find(i=>i.response==='pending') || items[0];
+  if (selectedItemId) {
+    const selectedItem = items.find(i => i.id === selectedItemId);
+    if (selectedItem) {
+      active = selectedItem;
+    }
+  }
+  
   const listHtml = items.map(ai=>{
-    const dot = ai.response==='pass' ? 'dot-pass' : ai.response==='fail' ? 'dot-fail' : ai.response==='na' ? 'dot-na' : 'dot-pending';
-    return `<div class="card click" data-open-item="${ai.id}">
-      <div class="row">
-        <span class="resp-dot ${dot}"></span>
-        <div class="grow">${ai.position}. ${escapeHtml(ai.itemText)}</div>
-        <span class="badge ${sevClass(ai.itemSeverity)}">${ai.itemSeverity}</span>
+    const isSelected = ai.id === active.id;
+    const isRequired = ai.itemRequired;
+    return `<div class="audit-item ${isSelected ? 'selected' : ''}" data-open-item="${ai.id}">
+      <div class="audit-item-content">
+        <div class="audit-item-title">
+          ${ai.position}. ${escapeHtml(ai.itemText)}
+          ${isRequired ? '<span class="required-indicator">*</span>' : ''}
+        </div>
+        ${ai.response !== 'pending' ? `<div class="audit-item-response">${ai.response.toUpperCase()}</div>` : ''}
       </div>
     </div>`;
   }).join('');
-  const active = items.find(i=>i.response==='pending') || items[0];
+  
   $('#audit-detail').innerHTML = `
-    <div class="row" style="margin-bottom:8px">
-      <div class="grow"><h2>Audit — ${escapeHtml(a.title)}</h2></div>
-      <div><span class="score">Score ${getAuditScore(a.id)}%</span></div>
+    <div class="audit-header">
+      <div class="audit-title">
+        <h2>${escapeHtml(a.title)}</h2>
+        <div class="audit-meta">
+          <span class="chip">Score: ${getAuditScore(a.id)}%</span>
+          <span class="chip">Progress: ${completedItems}/${totalItems}</span>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+      </div>
     </div>
-    <div class="grid" style="grid-template-columns: 320px 1fr;">
-      <aside class="panel">${listHtml}</aside>
-      <div class="panel" id="audit-active">${renderActiveAuditItem(active)}</div>
+    
+    <div class="audit-layout">
+      <aside class="audit-sidebar">
+        <div class="audit-items-list">
+          ${listHtml}
+        </div>
+      </aside>
+      <div class="audit-workspace" id="audit-active">
+        ${renderActiveAuditItem(active)}
+      </div>
     </div>
   `;
 }
@@ -178,36 +300,64 @@ function renderAuditDetail(id){
 function renderActiveAuditItem(ai){
   if(!ai) return `<div class="empty">No items.</div>`;
   const finding = DB.findings.find(f=>f.auditItemId===ai.id);
+  const helpText = getChecklistItem(ai.checklistItemId)?.helpText || '';
+  
   return `
-    <h3>${ai.position}. ${escapeHtml(ai.itemText)}</h3>
-    <div class="muted">Severity: <span class="badge ${sevClass(ai.itemSeverity)}">${ai.itemSeverity}</span> · Required: ${ai.itemRequired?'Yes':'No'}</div>
-    <label style="margin-top:10px">Help</label>
-    <div class="help">${escapeHtml(getChecklistItem(ai.checklistItemId)?.helpText || '—')}</div>
-    <label>Response</label>
-    <div class="row">
-      <button class="btn" data-set-resp="${ai.id}" data-resp="pass"><span class="resp-dot dot-pass"></span> Pass</button>
-      <button class="btn" data-set-resp="${ai.id}" data-resp="fail"><span class="resp-dot dot-fail"></span> Fail</button>
-      <button class="btn" data-set-resp="${ai.id}" data-resp="na"><span class="resp-dot dot-na"></span> N/A</button>
-    </div>
-    <label>Notes</label>
-    <textarea class="input" data-notes="${ai.id}" placeholder="Observations, context, measurements…">${escapeHtml(ai.notes||'')}</textarea>
-    <label>Evidence (filenames only; stored locally)</label>
-    <input type="file" id="file-${ai.id}" />
-    <div class="list" style="margin-top:6px">
-      ${ai.evidence.map(ev=>`<div class="card row"><div class="grow"><b>${escapeHtml(ev.name)}</b><div class="muted">${Math.round(ev.size/1024)} KB · ${ev.type}</div></div><span class="k">${new Date(ev.ts).toLocaleString()}</span></div>`).join('') || `<div class="empty">No evidence yet.</div>`}
-    </div>
-    <div style="margin-top:10px">
+    <div class="audit-item-detail">
+      <div class="item-header">
+        <h3>${ai.position}. ${escapeHtml(ai.itemText)}</h3>
+        ${ai.itemRequired ? '<div class="required-badge">Required</div>' : ''}
+      </div>
+      
+      ${helpText ? `
+        <div class="item-help">
+          <div class="help-content">${escapeHtml(helpText)}</div>
+        </div>
+      ` : ''}
+      
+      <div class="response-section">
+        <div class="response-buttons">
+          <button class="response-btn pass" data-set-resp="${ai.id}" data-resp="pass">
+            <span class="resp-dot dot-pass"></span>
+            <span class="response-label">Pass</span>
+          </button>
+          <button class="response-btn fail" data-set-resp="${ai.id}" data-resp="fail">
+            <span class="resp-dot dot-fail"></span>
+            <span class="response-label">Fail</span>
+          </button>
+          <button class="response-btn na" data-set-resp="${ai.id}" data-resp="na">
+            <span class="resp-dot dot-na"></span>
+            <span class="response-label">N/A</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="notes-section">
+        <label>Notes</label>
+        <textarea class="input" data-notes="${ai.id}" placeholder="Observations, measurements, context...">${escapeHtml(ai.notes||'')}</textarea>
+      </div>
+      
+      <div class="evidence-section">
+        <label>Evidence</label>
+        <input type="file" id="file-${ai.id}" />
+        <div class="evidence-list">
+          ${ai.evidence.map(ev=>`
+            <div class="evidence-item">
+              <div class="evidence-name">${escapeHtml(ev.name)}</div>
+              <div class="evidence-meta">${Math.round(ev.size/1024)} KB</div>
+            </div>
+          `).join('') || `<div class="empty">No evidence</div>`}
+        </div>
+      </div>
+      
       ${finding ? `
-        <div class="card">
-          <div class="row">
-            <span class="badge ${sevClass(finding.severity)}">${finding.severity}</span>
-            <b class="grow">Finding: ${escapeHtml(finding.title)}</b>
-            <span class="badge ${finding.status==='open'?'status-open':finding.status==='in_progress'?'status-prog':'status-res'}">${finding.status.replace('_',' ')}</span>
-            <button class="btn ghost" data-open-findings>Open in Findings</button>
+        <div class="finding-section">
+          <div class="finding-card">
+            <div class="finding-title">Finding: ${escapeHtml(finding.title)}</div>
+            <button class="btn ghost" data-open-findings>View in Findings</button>
           </div>
-          <div class="help">Auto-created when item failed.</div>
-        </div>` : `<div class="help">Mark as <b>Fail</b> to create a finding.</div>`
-      }
+        </div>
+      ` : ''}
     </div>
   `;
 }
