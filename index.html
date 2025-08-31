@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Auditly — Lightweight Audit Checklist + Tracking</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="logo"></span> Auditly</div>
+    <div class="subtitle">Lightweight Audit Checklist + Tracking</div>
+    <nav id="tabs">
+      <button class="tab active" data-tab="dash">Dashboard</button>
+      <button class="tab" data-tab="checklists">Checklists</button>
+      <button class="tab" data-tab="audits">Audits</button>
+      <button class="tab" data-tab="findings">Findings</button>
+      <button class="tab" data-tab="actions">Actions</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page active" id="page-dash">
+    <div class="grid">
+      <div class="panel">
+        <h2>Quick Start</h2>
+        <ol class="muted">
+          <li>Create or open a <b>Checklist</b> and add items.</li>
+          <li><b>Start Audit</b> from that checklist.</li>
+          <li>Mark items <span class="chip"><span class="resp-dot dot-pass"></span>Pass</span>, <span class="chip"><span class="resp-dot dot-fail"></span>Fail</span>, or <span class="chip"><span class="resp-dot dot-na"></span>N/A</span>.</li>
+          <li>Failures auto-create <b>Findings</b> to track.</li>
+        </ol>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" data-nav="checklists">Create Checklist</button>
+          <button class="btn" data-nav="audits">Start Audit</button>
+          <button class="btn" data-nav="findings">Review Findings</button>
+        </div>
+      </div>
+      <div class="panel" id="dash-stats"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-checklists">
+    <div class="grid">
+      <aside class="panel">
+        <h2>Checklists</h2>
+        <div class="row">
+          <input id="new-checklist-name" class="input" placeholder="New checklist name…" />
+          <button class="btn" id="btn-add-checklist">Add</button>
+        </div>
+        <div id="checklist-list" class="list" style="margin-top:10px"></div>
+      </aside>
+      <div class="panel" id="checklist-editor">
+        <div class="empty">Select a checklist to edit its sections and items.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-audits">
+    <div class="grid">
+      <aside class="panel">
+        <h2>Audits</h2>
+        <div id="audit-list" class="list"></div>
+      </aside>
+      <div class="panel" id="audit-detail">
+        <div class="empty">Select an audit to run it and record results.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-findings">
+    <div class="panel">
+      <h2>Findings</h2>
+      <div id="findings-table"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-actions">
+    <div class="panel">
+      <h2>Action Items</h2>
+      <div id="actions-table"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-settings">
+    <div class="panel">
+      <h2>Settings</h2>
+      <div class="row">
+        <button class="btn" id="btn-export">Export Data (JSON)</button>
+        <button class="btn" id="btn-import">Import Data</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none" />
+        <button class="btn danger" id="btn-reset">Reset & Reseed Demo Data</button>
+      </div>
+      <h3>Weights</h3>
+      <div class="row-split">
+        <div>
+          <label>Low</label>
+          <input class="input" id="w-low" type="number" min="1" max="10" />
+        </div>
+        <div>
+          <label>Medium</label>
+          <input class="input" id="w-med" type="number" min="1" max="10" />
+        </div>
+        <div>
+          <label>High</label>
+          <input class="input" id="w-high" type="number" min="1" max="10" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btn-save-weights">Save Weights</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/database.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/events.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
